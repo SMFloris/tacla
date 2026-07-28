@@ -1,0 +1,6 @@
+/tacla-backend
+/tacla
+/data/
+*.db
+*.db-shm
+*.db-wal

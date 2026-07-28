@@ -1,0 +1,3 @@
+[submodule "soju"]
+	path = soju
+	url = git@github.com:SMFloris/tacla-soju.git

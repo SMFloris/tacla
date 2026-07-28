@@ -1,0 +1,58 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    command: npm run vite
+    restart: unless-stopped
+    depends_on:
+      soju:
+        condition: service_healthy
+    ports:
+      - "3000:5173"
+    environment:
+      VITE_PROXY_TARGET: http://soju:8080
+    volumes:
+      - ./frontend:/src
+      - frontend-node-modules:/src/node_modules
+
+  soju:
+    build:
+      context: ./soju
+    restart: unless-stopped
+    depends_on:
+      victorialogs:
+        condition: service_started
+    environment:
+      SOJU_ADMIN_USER: admin
+      SOJU_ADMIN_PASS: admin
+    ports:
+      - "6667:6667"
+      - "8080:8080"
+    volumes:
+      - ./soju/config.docker:/etc/soju/config:ro
+      - soju-data:/var/lib/soju
+      - soju-run:/run/soju
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/metrics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  victorialogs:
+    image: docker.io/victoriametrics/victoria-logs:v1.52.0
+    restart: unless-stopped
+    command:
+      - -storageDataPath=/victoria-logs-data
+      - -retentionPeriod=30d
+    ports:
+      - "9428:9428"
+    volumes:
+      - victoria-logs-data:/victoria-logs-data
+
+volumes:
+  frontend-node-modules:
+  soju-data:
+  soju-run:
+  victoria-logs-data:
